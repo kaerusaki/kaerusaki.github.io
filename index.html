@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Пожва — история места на Каме</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    html { scroll-behavior: smooth; }
+    .popup-link { display: block; cursor: pointer; }
+    .popup-more { display: block; font-size: 12px; margin-top: 4px; }
+    .place-info { max-width: 780px; margin: 0 auto 40px; padding-top: 16px; border-top: 1px solid #0002; scroll-margin-top: 90px; line-height: 1.65; }
+    .place-info:target h3 { text-decoration: underline; text-underline-offset: 6px; }
+    .info-photo { margin: 18px 0; }
+    .info-photo img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    .info-empty { display: none; min-height: 180px; padding: 16px; border: 2px dashed #0004; border-radius: 10px; align-items: center; justify-content: center; text-align: center; color: #666; }
+    .info-photo.empty img { display: none; }
+    .info-photo.empty .info-empty { display: flex; }
+  </style>
+  <script>
+    /* Фото в блоках «Истории мест»: jpg, jpeg, png или webp в папке photos */
+    function nextInfoPhoto(img) {
+      const types = ["jpeg", "png", "webp"];
+      const step = Number(img.dataset.step || 0);
+      img.dataset.step = step + 1;
+      if (step < types.length) {
+        img.src = "photos/" + img.dataset.name + "." + types[step];
+      } else {
+        img.parentElement.classList.add("empty");
+      }
+    }
+  </script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav">
+    <div class="brand">ПОЖВА</div>
+    <nav>
+      <a href="#about">О проекте</a>
+      <a href="#map-section">Карта</a>
+      <a href="#places-info">Истории мест</a>
+      <a href="#timeline">Хронология</a>
+      <a href="#sources">Источники</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">ПЕРМСКИЙ КРАЙ · ЮСЬВИНСКИЙ МУНИЦИПАЛЬНЫЙ ОКРУГ</p>
+    <h1>Пожва: история места на Каме</h1>
+    <p class="lead">Небольшой интерактивный маршрут по истории посёлка, Пожевского завода и памяти о старой промышленной Пожве.</p>
+    <a class="button" href="#map-section">Исследовать карту</a>
+  </div>
+</section>
+
+<section id="about" class="section">
+  <div class="container">
+    <p class="eyebrow">О ПРОЕКТЕ</p>
+    <h2>От заводского посёлка к памяти о прошлом</h2>
+
+    <div class="about-grid">
+      <!-- Левая колонка с фотографиями -->
+      <aside class="about-photos about-photos--left">
+        <figure class="about-photo">
+          <img class="top-photo" alt="Кама у Пожвы" onerror="this.parentElement.classList.add('no-img')">
+          <figcaption>Камское водохранилище у Пожвы</figcaption>
+        </figure>
+        <figure class="about-photo">
+          <img class="top-photo" alt="Заводские корпуса" onerror="this.parentElement.classList.add('no-img')">
+          <figcaption>Корпуса старого завода</figcaption>
+        </figure>
+        <figure class="about-photo">
+          <img class="top-photo" alt="Заводская плотина" onerror="this.parentElement.classList.add('no-img')">
+          <figcaption>Старая заводская плотина</figcaption>
+        </figure>
+      </aside>
+
+      <!-- Центральный текст -->
+      <div class="about-text">
+        <p>Пожва — посёлок в Юсьвинском муниципальном округе Пермского края, расположенный у впадения одноимённой реки в Камское водохранилище. Название «Пожва» на языке манси означает «вода в решете» — очень чистая, рябящая на перекатах. Первое письменное упоминание о поселении относится к 1715 году, а датой основания посёлка считается 21 марта 1754 года, когда по указу Берг-коллегии Н. Г. Строганов получил разрешение построить на реке Пожве чугуноплавильный и железоделательный завод.</p>
+        <p>Завод заработал в 1756 году и быстро стал одним из центров уральской металлургии. В 1773 году он перешёл к роду Всеволожских, при которых пережил расцвет: здесь впервые в России проводили опыты по пудлингованию железа, а в 1817 году были построены два первых камских парохода. Позже, в 1839 году, на заводе создали первый в России паровоз широкой колеи. Именно поэтому Пожву называют «колыбелью отечественного парового судостроения».</p>
+        <p>К концу XIX века завод пришёл в упадок, но был перепрофилирован на товары широкого потребления и вновь вышел в число лучших предприятий Прикамья. В 1954 году производство демонтировали в связи с созданием Камского водохранилища — ландшафт старой заводской Пожвы был существенно изменён. В 1958 году здесь запустили судомеханический завод, проработавший до 2015 года.</p>
+        <p>Сегодня Пожва входит в перечень исторических населённых мест России: здесь сохранился архитектурный ансамбль XVIII–XIX веков — заводская плотина, корпуса доменных цехов, усадьба заводовладельца с парком и Свято-Троицкая церковь. Посёлок остаётся популярным местом отдыха жителей Пермского края благодаря живописным берегам Камского «моря», лесам и рыбалке.</p>
+      </div>
+
+      <!-- Правая колонка с фотографиями -->
+      <aside class="about-photos about-photos--right">
+        <figure class="about-photo">
+          <img class="top-photo" alt="Свято-Троицкая церковь" onerror="this.parentElement.classList.add('no-img')">
+          <figcaption>Свято-Троицкая церковь</figcaption>
+        </figure>
+        <figure class="about-photo">
+          <img class="top-photo" alt="Дом заводовладельца" onerror="this.parentElement.classList.add('no-img')">
+          <figcaption>Дом заводовладельца</figcaption>
+        </figure>
+        <figure class="about-photo">
+          <img class="top-photo" alt="Княжеский сад" onerror="this.parentElement.classList.add('no-img')">
+          <figcaption>Княжеский сад</figcaption>
+        </figure>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="map-section" class="section map-section">
+  <div class="container">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">ИНТЕРАКТИВНАЯ КАРТА</p>
+        <h2>Пожва и её исторические точки</h2>
+      </div>
+      <p class="map-note">Карта центрирована на Пожве в Пермском крае — 59.0865° с.ш., 56.0783° в.д.</p>
+    </div>
+    <div class="map-layout">
+      <aside class="map-sidebar">
+        <h3>Объекты</h3>
+        <div id="place-list"></div>
+      </aside>
+      <div id="map"></div>
+    </div>
+  </div>
+</section>
+
+<section id="timeline" class="section">
+  <div class="container">
+    <p class="eyebrow">ХРОНОЛОГИЯ</p>
+    <h2>Главные даты</h2>
+    <div class="timeline">
+      <div class="timeline-item"><strong>1715</strong><span>Первое письменное упоминание о Пожве; слияние деревень Усть-Пожва и Верх-Пожва.</span></div>
+      <div class="timeline-item"><strong>1754</strong><span>Разрешение на строительство завода — официальная дата основания посёлка.</span></div>
+      <div class="timeline-item"><strong>1756</strong><span>Пожевской чугуноплавильный и железоделательный завод начинает работу.</span></div>
+      <div class="timeline-item"><strong>1773</strong><span>Завод переходит к роду Всеволожских — период расцвета.</span></div>
+      <div class="timeline-item"><strong>1812–1817</strong><span>Под руководством В. А. Всеволожского построены первые камские пароходы.</span></div>
+      <div class="timeline-item"><strong>1810</strong><span>Построен дом заводовладельца (арх. П. Д. Шретер).</span></div>
+      <div class="timeline-item"><strong>1839</strong><span>Построен первый в России паровоз широкой колеи.</span></div>
+      <div class="timeline-item"><strong>1847–1865</strong><span>Строительство и освящение Свято-Троицкой церкви.</span></div>
+      <div class="timeline-item"><strong>1893</strong><span>Построено двухклассное мужское училище.</span></div>
+      <div class="timeline-item"><strong>1954</strong><span>Завод демонтирован в связи с созданием Камского водохранилища.</span></div>
+      <div class="timeline-item"><strong>2001</strong><span>Открыт краеведческий музей Пожвы.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="places-info" class="section">
+  <div class="container">
+    <p class="eyebrow">ОБ ОБЪЕКТАХ</p>
+    <h2>Истории мест</h2>
+    <article class="place-info" id="info-pozhva">
+      <h3>Пожва</h3>
+      <p>Посёлок на берегу Камского водохранилища. Официальным годом основания считается 1754 год. История Пожвы тесно связана с Пожевским заводом.</p>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-zavod">
+      <h3>Пожевской завод</h3>
+      <figure class="info-photo">
+        <img src="photos/zavod-1.jpg" data-name="zavod-1" alt="Пожевской завод" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/zavod-1.jpg</div>
+      </figure>
+      <p>По сути, жизнь Пожве дал именно завод, – чугуноплавильный и железоделательный – который был заложен в 1754 году Н. Г. Строгановым. Заработал он в марте 1756 года и проработал под началом Строганова 8 лет, после чего перешел к сыну Сергею, а в 1773 году завод попадает в руки знаменитых дельцов Всеволожских. Считается, что именно под их началом Пожвинский завод расцвел – благодаря предприимчивости и прогрессивности новых владельцев, местных умельцев и искусных мастеров завод завоевал широкую известность по всей России.</p>
+      <p>В 1817 году под руководством выдающегося русского ученого-металлурга Петра Соболевского на заводе были построены два первых камских парохода и впервые в истории страны проведены опыты по пудлингованию железа. А в 1839 году был построен первый в России паровоз широкой колеи.</p>
+      <p>Однако к концу 19 века завод приходит в упадок и обрастает долгами, его приходится продать. С этого момента завод начинает производить товары широкого потребления, и вновь выходит на высокий уровень, став одним из лучших предприятий Прикамья. В этом ключе завод проработал до 1954 года, после чего его демонтировали в связи с образованием Камского водохранилища.</p>
+      <p>В 1958 году в Пожве запущен судомеханический завод, который впоследствии несколько раз менял свой профиль – «Лесосплавмаш», «Пожвинский машиностроительный завод», выпускал продукцию для МЧС – пока в 2015 году решением арбитражного суда был ликвидирован по причине банкротства.</p>
+      <figure class="info-photo">
+        <img src="photos/zavod-2.jpg" data-name="zavod-2" alt="Пожевской завод" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/zavod-2.jpg</div>
+      </figure>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-church">
+      <h3>Свято-Троицкая церковь</h3>
+      <figure class="info-photo">
+        <img src="photos/church-1.jpg" data-name="church-1" alt="Свято-Троицкая церковь" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/church-1.jpg</div>
+      </figure>
+      <p>Каменную Свято-Троицкую церковь заложил в 1847 году заводовладелец Александр Всеволодович Всеволожский на месте сгоревшего деревянного храма. Освятили её в 1865 году, уже после смерти основателя.</p>
+      <p>Это крестообразный в плане храм в стиле классицизма с трёхъярусной колокольней и тремя приделами. Его связывают с именем архитектора А. Н. Воронихина, но это лишь легенда: Воронихин умер задолго до начала строительства.</p>
+      <p>В 1930-х годах церковь закрыли, колокола сбросили, а внутри устроили зернохранилище. Жители сумели спрятать часть икон. В 1946 году храм открылся вновь и действует по сей день. Он стоит на возвышенности над Камой и остаётся одной из главных примет Пожвы.</p>
+      <figure class="info-photo">
+        <img src="photos/church-2.jpg" data-name="church-2" alt="Свято-Троицкая церковь" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/church-2.jpg</div>
+      </figure>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-house">
+      <h3>Дом заводовладельца</h3>
+      <figure class="info-photo">
+        <img src="photos/house-1.jpg" data-name="house-1" alt="Дом заводовладельца" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/house-1.jpg</div>
+      </figure>
+      <p>Деревянный двухэтажный дом на кирпичном цоколе с мезонином расположился в центральной части поселка Пожва в парке на юго-западном склоне холма между церковью и заводскими постройками. Здание состоит из вытянутых с востока на запад основного дома и двух пристроек к западному фасаду – полукаменный одноэтажный на высоком кирпичном цоколе и каменный одноэтажный хозяйственного назначения корпус. В 1812-1813 годах  по проекту архитектора П.Д. Шреттера, ранее существовавшие три небольших деревянных дома были объединены в один особняк для проживания заводовладельца и его семьи. На территории усадьбы был разбит большой сад, устроены проточный водоем и две оранжереи, в которых росли субтропические растения и цитрусовые. С западной стороны, со стороны проезжей улицы и при заводской площади, парк был отделен подпорной стенкой с балюстрадой.</p>
+      <p>Во время Отечественной войны 1812 года, при приближении наполеоновских войск к Москве семья Всеволожских покинула город и выехала в Казань, откуда водным путем прибыла в Пожву, где Всеволожские  проживали до осени 1817 года.</p>
+      <p>Также стоит отметить, что в 1815–1817 годах в особняке заводовладельца проживал Соболевский Петр Григорьевич (1782-1841)  инженер-изобретатель, ученый, заложивший основы порошковой металлургии, член корреспондент Академии наук. В 1900-1917 годы в этом доме живет новый владелец завода князь С.Е. Львов.</p>
+      <p>А уже в 1918 году после национализации завода, в доме заводовладельца разместился Исполком Пожевского поселкового совета.</p>
+      <p>В 1925 году здание переходит Пожевскому заводу, однако «способ его использования не был определен». В эти же годы сгорело левое крыло здания и были утрачены оранжерея, водоем, сад, часть подпорной стенки, парапет с балюстрадой на основном доме, была произведена перепланировка помещений в доме. С 1930 по 1970 годы в особняке размещалась школа ФЗУ, средняя школа.</p>
+      <p>В начале 1970-х годов в здании был открыт санаторий-профилакторий Пожевского завода «Лесосплавмаш». В 2000 годах в здании расположился Центр восстановительного лечения Кудымкарской окружной больницы. В 2011 году был поставлен вопрос о выводе больницы из здания, так как зданию требовалась реставрация. Но, к сожалению, в июне 2013 года в особняке случился пожар.</p>
+      <p>На сегодняшний день судьба особняка не определена.  Дом включен в государственные списки памятников истории и культуры Пермского края.</p>
+      <figure class="info-photo">
+        <img src="photos/house-2.jpg" data-name="house-2" alt="Дом заводовладельца" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/house-2.jpg</div>
+      </figure>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-dam">
+      <h3>Старая заводская плотина</h3>
+      <p>Место для строительства завода выбрали неслучайно. Здесь нашли идеальный котлован для будущего пруда. Проект земляной плотины был настолько продуманным, что его расчёты блестяще подтвердились спустя более 200 лет.</p>
+      <p>Первоначальные проектировщики, геодезии ученик Василий Оботин и неграмотный плотинный подмастерье Матвей Ермаков заложили возможность её дальнейшего наращивания, что и было выполнено в 1806 г., когда длина плотины достигла 1320 м, а высота составила около 10,6 м, что позволяло создать огромное водохранилище. Для защиты от размыва тело земляной дамбы укрепили с помощью передовых для того времени технологий: со стороны пруда — отмосткой из доменного шлака, а с внешней стороны — облицовкой камнем-песчаником. Эта плотина стала настоящим сердцем завода, обеспечивая работу доменных печей и многочисленных фабрик.</p>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-zone">
+      <h3>Зона старого заводского комплекса</h3>
+      <p>После создания Камского водохранилища территория старого промышленного комплекса и окружающий ландшафт были существенно изменены. В 1954 году завод демонтировали.</p>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-domna">
+      <h3>Корпуса доменных цехов</h3>
+      <figure class="info-photo">
+        <img src="photos/domna-1.jpg" data-name="domna-1" alt="Корпуса доменных цехов" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/domna-1.jpg</div>
+      </figure>
+      <p>Сохранившийся корпус доменных цехов на левом берегу реки. Здание возведено около 1810–1813 годов в стиле классицизма на левом берегу реки Пожвы. Оно объединяло объёмы доменных печей, вытянутые перпендикулярно плотине, и въездной мост-виадук. В первой четверти XIX века местная доменная печь считалась одной из крупнейших древесноугольных печей в Европе. Во время Отечественной войны 1812 года здесь отливали ядра и снаряды для русской армии.</p>
+      <figure class="info-photo">
+        <img src="photos/domna-2.jpg" data-name="domna-2" alt="Корпуса доменных цехов" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/domna-2.jpg</div>
+      </figure>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-manager">
+      <h3>Дом заводоуправляющего</h3>
+      <figure class="info-photo">
+        <img src="photos/manager-1.jpg" data-name="manager-1" alt="Дом заводоуправляющего" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/manager-1.jpg</div>
+      </figure>
+      <p>Резиденция управляющего и гостевой дом: Изначально в доме жил управляющий Пожевским заводом, а также принимали приезжих гостей.</p>
+      <p>Известные гости: В особняке останавливались писатель М. Е. Салтыков-Щедрин, кавалерист-девица Надежда Дурова, издатель П. П. Свиньин и писатель П. И. Мельников-Печорский.</p>
+      <p>Детский сад: В 1923 году в здании открылся детский сад для детей заводских рабочих (впоследствии ставший садом «Берёзка»).</p>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-school">
+      <h3>Двухклассное мужское училище</h3>
+      <figure class="info-photo">
+        <img src="photos/school-1.jpg" data-name="school-1" alt="Двухклассное мужское училище" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/school-1.jpg</div>
+      </figure>
+      <p>В 1893 году в Пожве было построено двухклассное мужское училище, с 1901 года в одной из комнат располагалась народная библиотека, а в 1908 году из училища сделали женскую школу. С 1987 года в этом здании находится Дом творчества юных, здесь школьники занимаются в различных кружках по интересам. Одной из достопримечательностей Дома творчества является небольшой зоопарк.</p>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-garden">
+      <h3>Княжеский сад</h3>
+      <figure class="info-photo">
+        <img src="photos/garden-1.jpg" data-name="garden-1" alt="Княжеский сад" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/garden-1.jpg</div>
+      </figure>
+      <p>Имение заводовладельца окружает княжеский сад, основанный в 1824 году. От старого княжеского сада до наших дней сохранились только вековые липы и кедры. Сейчас он восстанавливается силами местных жителей: вместо сгнивших деревьев высаживают молодые, восстанавливается всеми любимая в княжеском доме рябиновая аллея...</p>
+      <figure class="info-photo">
+        <img src="photos/garden-2.jpg" data-name="garden-2" alt="Княжеский сад" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/garden-2.jpg</div>
+      </figure>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+    <article class="place-info" id="info-museum">
+      <h3>Заводской краеведческий музей</h3>
+      <figure class="info-photo">
+        <img src="photos/museum-1.jpg" data-name="museum-1" alt="Заводской краеведческий музей" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/museum-1.jpg</div>
+      </figure>
+      <p>Музей основан в 2001 году. Экспонаты собирали по заброшенным домам, на месте затопления старого завода и у местных жителей. В коллекции — окаменелости Пермского моря, скелет носорога, кости мамонта и бизона, орудия палеолита, средневековое оружие и украшения, монеты и предметы быта. Адрес: ул. Советская, 12.</p>
+      <figure class="info-photo">
+        <img src="photos/museum-2.jpg" data-name="museum-2" alt="Заводской краеведческий музей" onerror="nextInfoPhoto(this)">
+        <div class="info-empty">Место для фото: photos/museum-2.jpg</div>
+      </figure>
+      <a class="back-to-map" href="#map-section">↑ Вернуться к карте</a>
+    </article>
+  </div>
+</section>
+
+<section id="sources" class="section sources">
+  <div class="container">
+    <p class="eyebrow">ИСТОЧНИКИ</p>
+    <h2>Для дальнейшего изучения</h2>
+    <ul>
+      <li><a href="https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D0%B6%D0%B2%D0%B0" target="_blank" rel="noopener">Википедия — Пожва</a></li>
+      <li><a href="https://regionum.ru/permskiy-kray/yusvinskiy-rayon/pozhva/" target="_blank" rel="noopener">Regionum — Пожва</a></li>
+      <li><a href="https://nashural.ru/mesta/permskij-kraj/pozhva/" target="_blank" rel="noopener">Наш Урал — Поселок Пожва: история, достопримечательности, как добраться, фото</a></li>
+      <li><a href="https://perm.aif.ru/society/svyato-troickaya-cerkov-v-pozhve-kak-vsevolozhskie-stroili-hram-na-kame" target="_blank" rel="noopener">АиФ-Прикамье — Свято-Троицкая церковь в Пожве</a></li>
+      <li><a href="https://permyachok.ru/pozhva/" target="_blank" rel="noopener">ПермячOk — Поселок Пожва — колыбель отечественного парового судостроения</a></li>
+      <li><a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> — географическая основа карты</li>
+      <li><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> — картографическая подложка</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container">Учебный проект · Пожва, Пермский край</div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.0.22/leaflet-maplibre-gl.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
